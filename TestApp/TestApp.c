@@ -64,21 +64,21 @@ int main(int argc, char **argv)
 	//ImageBuf img1 = GetImageFromVideoFile(argv[1], 0);
 	//getch();
 	//return 0;
-	//FILE* f;
-	//errno_t err;
-	//err = fopen_s(&f, argv[1], "r");
-	//ImageBuf img;
-	//if (!err)
-	//{
-	//	fseek(f, 0, SEEK_END);
-	//	int size = ftell(f);
-	//	fseek(f, 0, SEEK_SET);
-	//	char* buf = malloc(size);
-	//	fread_s(buf, size, size, 1, f);
-	//	fclose(f);
-	//	img = GetImageFromVideoBuffer(buf, size);
-	//	printf_s("get image size: %d", img.BufSize);
-	//}
+	FILE* f;
+	errno_t err;
+	err = fopen_s(&f, argv[1], "r");
+	ImageBuf img;
+	if (!err)
+	{
+		fseek(f, 0, SEEK_END);
+		int size = ftell(f);
+		fseek(f, 0, SEEK_SET);
+		char* buf = malloc(size);
+		fread_s(buf, size, size, 1, f);
+		fclose(f);
+		img = GetImageFromVideoBuffer(buf, size, 0);
+		printf_s("get image size: %d", img.BufSize);
+	}
 
 	if (argc != 2) {
 		printf("Usage: %s <directory>\n", argv[0]);

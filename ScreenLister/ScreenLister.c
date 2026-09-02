@@ -222,7 +222,7 @@ static ImageBuf GetImage(const uint8_t* buffer, size_t bufSize, const char* file
 	ImageBuf result = { 0, 0, NULL, 0, 0 };
 	char* utf8Filename = NULL;
 	utf8Filename = ConvertPathToUtf8(filename);
-	if (!utf8Filename) {
+	if (!utf8Filename && !buffer) {
 		return result;
 	}
 
