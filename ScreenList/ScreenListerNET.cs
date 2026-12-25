@@ -11,6 +11,15 @@ namespace ScreenLister
     public class ScreenListerNET
     {
 
+        /// <summary>
+        /// Возвращает информацию о видео: разрешение (Width, Height) и продолжительность в секундах (Duration).
+        /// При ошибке открытия файла все поля равны 0.
+        /// </summary>
+        public static Ext.VideoInfo GetVideoInfo(string filename)
+        {
+            return Ext.GetVideoInfo(filename);
+        }
+
         public static Image DecodeH264Frame(byte[] frameBuffer, byte[] extraData, int codecFormat = 27)
         {
             IntPtr memBuffer = Marshal.AllocHGlobal(frameBuffer.Length);

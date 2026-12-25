@@ -416,6 +416,7 @@ EXPORT VideoInfo GetVideoInfo(const char * filename)
 	VideoInfo info;
 	info.Height = 0;
 	info.Width = 0;
+	info.Duration = 0.0;
 	AVFormatContext *fmt_ctx = NULL;
 	AVDictionaryEntry *tag = NULL;
 	int video_stream, ret;
@@ -431,33 +432,42 @@ EXPORT VideoInfo GetVideoInfo(const char * filename)
 	if ((ret = avformat_find_stream_info(fmt_ctx, NULL)) < 0)
 	{
 		av_log(NULL, AV_LOG_ERROR, "Cannot find stream information\n");
-		return info;
+		goto end;
 	}
 
 	ret = av_find_best_stream(fmt_ctx, AVMEDIA_TYPE_VIDEO, -1, -1, &decoder, 0);
 	if (ret < 0)
 	{
 		av_log(NULL, AV_LOG_ERROR, "Cannot find a video stream in the input file\n");
-		return info;
+		goto end;
 	}
 	video_stream = ret;
+	video = fmt_ctx->streams[video_stream];
+
+	// Продолжительность видео в секундах: сначала из контейнера, затем из видеопотока
+	if (fmt_ctx->duration != AV_NOPTS_VALUE && fmt_ctx->duration > 0)
+		info.Duration = (double)fmt_ctx->duration / (double)AV_TIME_BASE;
+	else if (video->duration != AV_NOPTS_VALUE && video->duration > 0)
+		info.Duration = (double)video->duration * av_q2d(video->time_base);
+
 	if (!(decoder_ctx = avcodec_alloc_context3(decoder)))
 	{
 		av_log(NULL, AV_LOG_ERROR, "Cannot allocate context\n");
-		return info;
+		goto end;
 	}
-	video = fmt_ctx->streams[video_stream];
+										
 	if (avcodec_parameters_to_context(decoder_ctx, video->codecpar) < 0)
-		return info;
+		goto end;
 	if ((ret = avcodec_open2(decoder_ctx, decoder, NULL)) < 0)
 	{
 		av_log(NULL, AV_LOG_ERROR, "Failed to open codec for stream\n");
-		return info;
+		goto end;
 	}
 
 	info.Height = decoder_ctx->height;
 	info.Width = decoder_ctx->width;
 
+end:
 	avcodec_free_context(&decoder_ctx);
 	avformat_close_input(&fmt_ctx);
 

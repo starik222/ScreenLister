@@ -202,6 +202,10 @@ namespace ScreenLister
         {
             public int Width;
             public int Height;
+            /// <summary>
+            /// Продолжительность видео в секундах (0, если информация недоступна).
+            /// </summary>
+            public double Duration;
         }
 
         [StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]

@@ -34,6 +34,7 @@ typedef struct VideoInfo
 {
 	int Width;
 	int Height;
+	double Duration; // video duration in seconds
 } VideoInfo;
 
 
